@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "functions": {
+    "api/mcp.js": { "maxDuration": 60 }
+  },
+  "regions": ["iad1"],
+  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }]
+}

@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Local configuration and secrets — never commit these
+.env
+.env.*
+!.env.example
+client_secret*.json
+credentials*.json
+oauth-client*.json
+token*.json
+*.token.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

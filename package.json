@@ -1,0 +1,40 @@
+{
+  "name": "gmail-docs-mcp",
+  "version": "1.0.0",
+  "description": "Local MCP server that lets Claude send a plain-text Gmail message and append text to an existing Google Doc.",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "gmail-docs-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretest": "npm run build --silent",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "start": "node dist/index.js",
+    "auth": "npm run build --silent && node dist/auth/cli.js",
+    "dev:http": "npm run build --silent && node dist/http/devServer.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "google-auth-library": "^11.3.4",
+    "googleapis": "^190.0.0",
+    "open": "^11.0.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

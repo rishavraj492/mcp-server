@@ -1,0 +1,15 @@
+# Never upload local secrets or build output to Vercel (it rebuilds dist/ itself).
+.env
+.env.*
+!.env.example
+credentials*.json
+client_secret*.json
+oauth-client*.json
+token*.json
+*.token.json
+node_modules/
+dist/
+coverage/
+test/
+docs/
+*.log
