@@ -5,6 +5,7 @@ A small, local **Model Context Protocol (MCP) server** that lets Claude do exact
 | Tool | What it does |
 |---|---|
 | `gmail_send_email` | **Sends** a plain-text email immediately from your Gmail (not a draft). |
+| `gmail_create_draft` | Saves a plain-text email as a **draft** in your Gmail Drafts folder. Nothing is sent. |
 | `google_docs_append_text` | Appends plain text to the **end** of an existing Google Doc. Never deletes or replaces anything. |
 
 It runs on your computer, is started by Claude Desktop over `stdio`, and talks directly to Google's APIs. No hosted backend, no database, no web server.
@@ -90,6 +91,9 @@ Nothing else is needed. You never paste tokens anywhere.
 |---|---|---|
 | `https://www.googleapis.com/auth/gmail.send` | Send email as you. It **cannot** read, search, list, or delete your mail. | `gmail_send_email` |
 | `https://www.googleapis.com/auth/documents` | View and edit your Google Docs. It does **not** give Drive file listing, sharing, or deletion. | `google_docs_append_text` |
+| `https://www.googleapis.com/auth/gmail.compose` | Create drafts (and send). It **cannot** read, search or list your mail. | `gmail_create_draft` |
+
+> **Upgrading from the two-tool version:** the draft tool needs the new `gmail.compose` scope. Run `npm run auth -- --reset` once, then (for Vercel) re-upload `GOOGLE_REFRESH_TOKEN` and `GOOGLE_GRANTED_SCOPES`.
 
 No other scopes are requested. In particular, no Drive scopes and no Gmail read scopes.
 
@@ -283,7 +287,7 @@ The tests mock the Google API clients. They cover MIME/Base64URL encoding, To/Cc
 ```text
 src/
 ├── index.ts              stdio entry point (serveStdio), lazy auth, shutdown
-├── server.ts             createServer(deps): registers the two tools
+├── server.ts             createServer(deps): registers the three tools
 ├── config.ts             env + per-OS default paths
 ├── auth/                 googleAuth (client + scopes), tokenStore, loopbackFlow (PKCE), cli (npm run auth)
 ├── services/             gmailService (MIME, send), docsService (append plan, write)

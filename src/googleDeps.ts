@@ -21,6 +21,7 @@ export function createGoogleDeps(auth: AuthProvider, logger: Logger): ToolDeps {
       const client = gmailApi({ version: 'v1', auth: await auth.getClient() });
       return {
         sendRawMessage: (params, options) => client.users.messages.send(params, options),
+        createDraft: (params, options) => client.users.drafts.create(params, options),
       };
     },
     async getDocs(): Promise<DocsClient> {

@@ -13,7 +13,8 @@ function mockGmail(impl?: GmailClient['sendRawMessage']) {
   const sendRawMessage = vi.fn<GmailClient['sendRawMessage']>(
     impl ?? (async () => ({ data: { id: 'msg-123', threadId: 'thr-456' } })),
   );
-  return { client: { sendRawMessage } satisfies GmailClient, sendRawMessage };
+  const createDraft = vi.fn<GmailClient['createDraft']>(async () => ({ data: { id: 'r-1' } }));
+  return { client: { sendRawMessage, createDraft } satisfies GmailClient, sendRawMessage };
 }
 
 /** Decode Gmail's base64url `raw` back to the MIME text. */

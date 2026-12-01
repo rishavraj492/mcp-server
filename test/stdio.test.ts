@@ -111,7 +111,7 @@ describe.skipIf(!existsSync(ENTRY))('stdio server (dist/index.js)', () => {
 
     // Exactly two tools.
     const list = responses.get(2)?.result as { tools: Array<{ name: string }> };
-    expect(list.tools.map((t) => t.name).sort()).toEqual(['gmail_send_email', 'google_docs_append_text']);
+    expect(list.tools.map((t) => t.name).sort()).toEqual(['gmail_create_draft', 'gmail_send_email', 'google_docs_append_text']);
 
     // Missing scope is reported as a readable tool error, without a network call.
     const call = responses.get(3)?.result as { isError: boolean; content: Array<{ text: string }> };

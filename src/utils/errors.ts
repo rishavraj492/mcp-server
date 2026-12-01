@@ -25,7 +25,7 @@ export class ToolError extends Error {
   }
 }
 
-export type GoogleOperation = 'gmail_send' | 'docs_get' | 'docs_append';
+export type GoogleOperation = 'gmail_send' | 'gmail_draft' | 'docs_get' | 'docs_append';
 
 export interface MapContext {
   operation: GoogleOperation;
@@ -112,11 +112,21 @@ export function isRevisionConflict(err: unknown): boolean {
   return /revision/i.test(info.apiMessage ?? '');
 }
 
+function isGmail(ctx: MapContext): boolean {
+  return ctx.operation === 'gmail_send' || ctx.operation === 'gmail_draft';
+}
+
 function target(ctx: MapContext): string {
-  return ctx.operation === 'gmail_send' ? 'Gmail' : 'Google Docs';
+  return isGmail(ctx) ? 'Gmail' : 'Google Docs';
 }
 
 function uncertainMessage(ctx: MapContext): string {
+  if (ctx.operation === 'gmail_draft') {
+    return (
+      'The connection to Gmail failed after the request was sent, so the draft MAY OR MAY NOT have been created. ' +
+      'Check the Drafts folder in Gmail before trying again. It was not retried automatically, to avoid a duplicate draft.'
+    );
+  }
   return ctx.operation === 'gmail_send'
     ? 'The connection to Gmail failed after the request was sent, so the email MAY OR MAY NOT have been sent. ' +
         'Check the Sent folder in Gmail before trying again. It was not retried automatically, to avoid sending a duplicate.'
@@ -162,8 +172,8 @@ export function mapGoogleError(err: unknown, ctx: MapContext): ToolError {
     }
     return new ToolError(
       'PERMISSION_DENIED',
-      ctx.operation === 'gmail_send'
-        ? `Gmail refused to send this message.${detail}`
+      isGmail(ctx)
+        ? `Gmail refused to ${ctx.operation === 'gmail_draft' ? 'create this draft' : 'send this message'}.${detail}`
         : `The authorized Google account does not have edit access to document "${ctx.documentId ?? ''}".${detail}`,
     );
   }
@@ -171,7 +181,7 @@ export function mapGoogleError(err: unknown, ctx: MapContext): ToolError {
   if (info.status === 404) {
     return new ToolError(
       'NOT_FOUND',
-      ctx.operation === 'gmail_send'
+      isGmail(ctx)
         ? `Gmail returned "not found".${detail}`
         : `No Google Doc with ID "${ctx.documentId ?? ''}" exists or is visible to the authorized account.`,
     );

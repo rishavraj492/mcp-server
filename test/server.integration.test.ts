@@ -20,6 +20,7 @@ function makeDeps(overrides: Partial<ToolDeps> = {}) {
     error: (e, f) => logLines.push(JSON.stringify({ e, ...f })),
   };
   const sendRawMessage = vi.fn<GmailClient['sendRawMessage']>(async () => ({ data: { id: 'm-1', threadId: 't-1' } }));
+  const createDraft = vi.fn<GmailClient['createDraft']>(async () => ({ data: { id: 'r-1', message: { id: 'm-9' } } }));
   const getDocument = vi.fn<DocsClient['getDocument']>(async () => ({
     data: {
       revisionId: 'r1',
@@ -31,11 +32,11 @@ function makeDeps(overrides: Partial<ToolDeps> = {}) {
   const deps: ToolDeps = {
     logger,
     onAuthRevoked,
-    getGmail: async () => ({ sendRawMessage }),
+    getGmail: async () => ({ sendRawMessage, createDraft }),
     getDocs: async () => ({ getDocument, batchUpdate }),
     ...overrides,
   };
-  return { deps, sendRawMessage, getDocument, batchUpdate, onAuthRevoked, logLines };
+  return { deps, sendRawMessage, createDraft, getDocument, batchUpdate, onAuthRevoked, logLines };
 }
 
 let cleanup: Array<() => Promise<void>> = [];
@@ -67,7 +68,7 @@ describe('MCP server', () => {
   it('exposes exactly the two tools with side-effect annotations', async () => {
     const client = await connect(makeDeps().deps);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['gmail_send_email', 'google_docs_append_text']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['gmail_create_draft', 'gmail_send_email', 'google_docs_append_text']);
     for (const tool of tools) {
       expect(tool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true });
       expect(tool.inputSchema.type).toBe('object');
@@ -137,6 +138,9 @@ describe('MCP server', () => {
       sendRawMessage: async () => {
         throw oauthError('invalid_grant');
       },
+      createDraft: async () => {
+        throw oauthError('invalid_grant');
+      },
     });
     const client = await connect(deps);
     const result = await client.callTool({ name: 'gmail_send_email', arguments: { to: ['a@example.com'], subject: 's', body: 'b' } });
@@ -150,6 +154,9 @@ describe('MCP server', () => {
     deps.getGmail = async () => ({
       sendRawMessage: async () => {
         throw Object.assign(new Error(`boom Bearer ${secret}`), { name: 'GaxiosError', status: 400, response: { status: 400, data: { error: { message: `bad ${secret}` } } } });
+      },
+      createDraft: async () => {
+        throw new Error('not used');
       },
     });
     const client = await connect(deps);

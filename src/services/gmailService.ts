@@ -10,6 +10,22 @@ export interface GmailClient {
     params: { userId: 'me'; requestBody: { raw: string } },
     options: { retry: false; timeout: number },
   ): Promise<{ data: { id?: string | null; threadId?: string | null } }>;
+  /** users.drafts.create: saves a draft in the Drafts folder. Never sends anything. */
+  createDraft(
+    params: { userId: 'me'; requestBody: { message: { raw: string } } },
+    options: { retry: false; timeout: number },
+  ): Promise<{
+    data: { id?: string | null; message?: { id?: string | null; threadId?: string | null } | null };
+  }>;
+}
+
+export interface CreateDraftResult {
+  [key: string]: unknown;
+  draftId: string;
+  messageId?: string;
+  to: string[];
+  cc?: string[];
+  bcc?: string[];
 }
 
 export interface SendEmailResult {
@@ -165,6 +181,49 @@ export async function sendEmail(
 
   const result: SendEmailResult = { messageId: data.id, to };
   if (data.threadId) result.threadId = data.threadId;
+  if (cc) result.cc = cc;
+  if (bcc) result.bcc = bcc;
+  return result;
+}
+
+/**
+ * Create ONE plain-text draft in the authorized account's Drafts folder. It is
+ * never sent. Same validation and MIME building as sendEmail; exactly one API
+ * call; never retried (an ambiguous failure is reported as OUTCOME_UNKNOWN).
+ */
+export async function createDraft(
+  client: GmailClient,
+  rawInput: SendEmailInput,
+  options: { timeoutMs?: number } = {},
+): Promise<CreateDraftResult> {
+  const input = parseOrThrow(sendEmailInputSchema, rawInput);
+  const to = dedupe(input.to) ?? [];
+  const cc = dedupe(input.cc);
+  const bcc = dedupe(input.bcc);
+
+  const raw = toBase64Url(buildMimeMessage({ to, cc, bcc, subject: input.subject, body: input.body }));
+
+  let data: { id?: string | null; message?: { id?: string | null; threadId?: string | null } | null };
+  try {
+    const response = await client.createDraft(
+      { userId: 'me', requestBody: { message: { raw } } },
+      { retry: false, timeout: options.timeoutMs ?? SEND_TIMEOUT_MS },
+    );
+    data = response.data;
+  } catch (err) {
+    throw mapGoogleError(err, { operation: 'gmail_draft', mutation: true });
+  }
+
+  if (!data.id) {
+    throw new ToolError(
+      'OUTCOME_UNKNOWN',
+      'Gmail accepted the request but did not return a draft ID, so the draft could not be confirmed. ' +
+        'Check the Drafts folder in Gmail before trying again.',
+    );
+  }
+
+  const result: CreateDraftResult = { draftId: data.id, to };
+  if (data.message?.id) result.messageId = data.message.id;
   if (cc) result.cc = cc;
   if (bcc) result.bcc = bcc;
   return result;

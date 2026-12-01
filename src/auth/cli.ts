@@ -19,6 +19,7 @@ const HELP = `Usage: npm run auth [-- --reset]
 Authorizes this MCP server to use your Google account with exactly two permissions:
   - ${SCOPES[0]}  (send email as you; cannot read your mail)
   - ${SCOPES[1]}  (view and edit your Google Docs)
+  - ${SCOPES[2]}  (create email drafts; cannot read your mail)
 
 Options:
   --reset   Revoke and delete the saved authorization first, then authorize again.

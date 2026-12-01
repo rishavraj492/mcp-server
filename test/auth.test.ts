@@ -141,7 +141,7 @@ describe('createAuthProvider', () => {
 
   it('computes missing scopes', () => {
     expect(missingScopes(SCOPES.join(' '))).toEqual([]);
-    expect(missingScopes(`${SCOPES[1]} openid`)).toEqual([SCOPES[0]]);
+    expect(missingScopes(`${SCOPES[1]} openid`)).toEqual([SCOPES[0], SCOPES[2]]);
   });
 });
 

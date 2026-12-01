@@ -22,7 +22,7 @@ function setup(http: Partial<HttpConfig> = {}) {
   const deps: ToolDeps = {
     logger,
     onAuthRevoked: () => {},
-    getGmail: async () => ({ sendRawMessage }),
+    getGmail: async () => ({ sendRawMessage, createDraft: vi.fn<GmailClient['createDraft']>(async () => ({ data: { id: 'r-1' } })) }),
     getDocs: async () => ({ getDocument, batchUpdate }),
   };
   const handler = createFetchHandler({
@@ -152,7 +152,7 @@ describe('MCP over the authenticated HTTP handler', () => {
     const { handler, sendRawMessage, logLines } = setup();
     const client = await connect(handler);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['gmail_send_email', 'google_docs_append_text']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['gmail_create_draft', 'gmail_send_email', 'google_docs_append_text']);
 
     const result = await client.callTool({
       name: 'gmail_send_email',

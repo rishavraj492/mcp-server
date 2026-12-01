@@ -8,7 +8,9 @@ import { ReadOnlyTokenStoreError, createEnvTokenStore, createFileTokenStore, typ
 /** The ONLY scopes this app ever requests. */
 export const GMAIL_SEND_SCOPE = 'https://www.googleapis.com/auth/gmail.send';
 export const DOCS_SCOPE = 'https://www.googleapis.com/auth/documents';
-export const SCOPES = [GMAIL_SEND_SCOPE, DOCS_SCOPE] as const;
+/** Needed only to create drafts (gmail_create_draft). It cannot read your inbox. */
+export const GMAIL_COMPOSE_SCOPE = 'https://www.googleapis.com/auth/gmail.compose';
+export const SCOPES = [GMAIL_SEND_SCOPE, DOCS_SCOPE, GMAIL_COMPOSE_SCOPE] as const;
 
 export interface OAuthClientConfig {
   clientId: string;
